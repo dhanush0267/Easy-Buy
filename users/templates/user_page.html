@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EASY BUY | Products</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #f8fafc;
+            color: #475569;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .navbar {
+            padding: 16px 5%;
+            background: black;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .brand {
+            color: white;
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .search { display: flex; flex: 1; max-width: 500px; }
+
+        .search input {
+            width: 100%;
+            min-width: 0;
+            padding: 11px;
+            border: 0;
+            border-radius: 8px 0 0 8px;
+            font: inherit;
+        }
+
+        .search button {
+            padding: 0 16px;
+            border: 0;
+            border-radius: 0 8px 8px 0;
+            background: #fbbf24;
+            cursor: pointer;
+        }
+
+        .logout { color: white; text-decoration: none; }
+
+        main {
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px 70px;
+        }
+
+        h1 { color: #0f172a; }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .product-card {
+            min-width: 0;
+            padding: 14px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            transition: 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px #0f172a15;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            background: #f8fafc;
+            border-radius: 10px;
+        }
+
+        .no-image {
+            height: 180px;
+            display: grid;
+            place-items: center;
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        .product-name { color: #0f172a; font-size: 17px; }
+        .secondary { color: #94a3b8; }
+        .price { color: #0f172a; font-size: 18px; font-weight: bold; }
+
+        .cart-button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 8px;
+            background: #af0505;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cart-button:disabled { background: #b89994; cursor: not-allowed; }
+
+        .message {
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 8px;
+            background: #e0f2fe;
+        }
+
+        /* CHATBOT */
+        .chatbot-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2563eb;
+            color: white;
+            padding: 15px 22px;
+            border: 0;
+            border-radius: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px #0003;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .chatbot-button:hover { background: #1d4ed8; }
+
+        .chat-window {
+            position: fixed;
+            right: 20px;
+            bottom: 85px;
+            width: 300px;
+            max-width: calc(100% - 40px);
+            padding: 12px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px #0003;
+            z-index: 1000;
+        }
+
+        #chatbox { height: 250px; overflow-y: auto; }
+        .chat-form { display: flex; gap: 6px; }
+        .chat-form input { flex: 1; min-width: 0; padding: 9px; }
+
+        @media (max-width: 900px) {
+            .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 600px) {
+            .navbar { flex-wrap: wrap; }
+            .product-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            .product-image, .no-image { height: 130px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="brand">EASY BUY</div>
+
+        <form class="search" method="get" action="{% url 'user_page' %}">
+            <input type="search" name="q"
+                   value="{{ search_text|default:'' }}"
+                   placeholder="Search products">
+            <button type="submit">Search</button>
+        </form>
+
+        <a class="logout" href="{% url 'cart' %}">Cart</a>
+        <a class="logout" href="{% url 'logout' %}">Logout</a>
+    </header>
+
+    <main>
+        <h1>Featured Products</h1>
+
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+
+        <section class="product-grid">
+            {% for p in products %}
+                <article class="product-card">
+
+                    {% if p.image_url %}
+                        <img class="product-image" src="{{ p.image_url }}"
+                             alt="{{ p.name }}" loading="lazy">
+                    {% else %}
+                        <div class="no-image">No image found</div>
+                    {% endif %}
+
+                    <h2 class="product-name">{{ p.name }}</h2>
+                    <p class="secondary">{{ p.category }}</p>
+                    <p class="price">₹{{ p.price }}</p>
+
+                    {% if p.stock > 0 %}
+                        <p>In stock: {{ p.stock }}</p>
+                    {% else %}
+                        <p class="secondary">Out of stock</p>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'add_to_cart' p.id %}">
+                        {% csrf_token %}
+                        <button class="cart-button" type="submit"
+                                {% if p.stock <= 0 %}disabled{% endif %}>
+                            Add to Cart
+                        </button>
+                    </form>
+
+                </article>
+            {% empty %}
+                <p>No products found.</p>
+            {% endfor %}
+        </section>
+    </main>
+
+    <div class="chat-window" id="chatWindow" hidden>
+        <strong>Easy Buy Chatbot</strong>
+        <div id="chatbox"></div>
+        <form class="chat-form" id="chatForm">
+            <input id="msg" placeholder="Type a product name" autocomplete="off">
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <button type="button" class="chatbot-button" id="chatToggle">💬 Chat</button>
+
+    <script>
+        const chatWindow = document.getElementById("chatWindow");
+        const chatbox = document.getElementById("chatbox");
+
+        document.getElementById("chatToggle").onclick = () => {
+            chatWindow.hidden = !chatWindow.hidden;
+        };
+
+        function show(text) {
+            const p = document.createElement("p");
+            p.textContent = text;
+            chatbox.appendChild(p);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        document.getElementById("chatForm").onsubmit = async (e) => {
+            e.preventDefault();
+            const input = document.getElementById("msg");
+            const text = input.value.trim();
+            if (!text) return;
+            show("You: " + text);
+            input.value = "";
+
+            try {
+                const res = await fetch("{% url 'chat' %}", {
+                    method: "POST",
+                    headers: {"X-CSRFToken": "{{ csrf_token }}"},
+                    body: new URLSearchParams({message: text})
+                });
+                const data = await res.json();
+                show("Bot: " + data.reply);
+            } catch (error) {
+                show("Bot: Something went wrong.");
+            }
+        };
+    </script>
+
+</body>
+</html>

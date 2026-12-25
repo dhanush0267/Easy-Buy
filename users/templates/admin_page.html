@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EASY BUY | Admin</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f8fafc; color: #475569; font-family: "Segoe UI", Arial, sans-serif; }
+        .navbar { background: #1e293b; color: white; padding: 18px 5%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+        .brand { grid-column: 2; color: white; font-size: 25px; font-weight: 800; letter-spacing: 2px; }
+        .navlink { grid-column: 3; justify-self: end; color: white; text-decoration: none; }
+        main { max-width: 1100px; margin: 32px auto; padding: 0 20px; }
+        h1, h2 { color: #0f172a; }
+        .panel { background: #fff; padding: 24px; margin-bottom: 24px; border: 1px solid #e2e8f0; border-radius: 14px; }
+        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 10px; }
+        input { min-width: 0; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
+        button { padding: 10px 15px; border: 0; border-radius: 8px; background: #fbbf24; color: #0f172a; font: inherit; font-weight: 700; cursor: pointer; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { color: #0f172a; background: #f8fafc; }
+        td { color: #475569; }
+        .secondary { color: #94a3b8; }
+        .price { color: #0f172a; font-weight: 700; }
+        .product-image { width: 72px; height: 72px; object-fit: contain; }
+        .remove { background: #fee2e2; color: #991b1b; }
+        .message { padding: 10px; margin: 8px 0; border-radius: 8px; background: #e0f2fe; }
+        @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <span class="brand">EASY BUY</span>
+        <a class="navlink" href="{% url 'logout' %}">Logout</a>
+    </header>
+
+    <main>
+        <h1>Admin product management</h1>
+
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+
+        <section class="panel">
+            <h2>Add product</h2>
+            <form method="post" class="form-grid">
+                {% csrf_token %}
+                <input name="name" placeholder="Product name" required>
+                <input name="category" placeholder="Category" required>
+                <input name="price" type="number" min="0" step="0.01" placeholder="Price" required>
+                <input name="stock" type="number" min="0" placeholder="Stock" required>
+                <button type="submit">Add product</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Products</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Action</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>{% if p.image_url %}<img class="product-image" src="{{ p.image_url }}" alt="{{ p.name }}">{% else %}<span class="secondary">No image</span>{% endif %}</td>
+                            <td>{{ p.name }}</td>
+                            <td>{{ p.category }}</td>
+                            <td class="price">{{ p.price }}</td>
+                            <td>{{ p.stock }}</td>
+                            <td>
+                                <form method="post" action="{% url 'delete_product' p.id %}">
+                                    {% csrf_token %}
+                                    <button class="remove" type="submit">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="secondary">No products added yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

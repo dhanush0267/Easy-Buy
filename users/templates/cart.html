@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EASY BUY | My Cart</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f8fafc;
+            color: #475569;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #1e293b;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #0f172a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #fbbf24;
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .actions {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        a {
+            color: #1e293b;
+            text-decoration: none;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                margin: 15px;
+                padding: 12px;
+                overflow-x: auto;
+            }
+
+            th, td {
+                padding: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    EASY BUY
+</header>
+
+<div class="container">
+
+    <h1>My Cart</h1>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for item in cart_items %}
+
+            <tr>
+                <td>{{ item.product.name }}</td>
+                <td>₹{{ item.product.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.subtotal }}</td>
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="4">Your cart is empty.</td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+    </table>
+
+    <div class="total">
+        Total Amount: ₹{{ total }}
+    </div>
+
+    <div class="actions">
+
+        <a href="{% url 'user_page' %}">
+            Continue Shopping
+        </a>
+
+        {% if cart_items %}
+        <button type="button">
+            Proceed to Purchase
+        </button>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

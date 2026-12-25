@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EASY BUY | Login</title>
+
+    <style>
+        :root {
+            --page-bg: #f8fafc;
+            --header-bg: #f8fafc;
+            --navbar-bg: #1e293b;
+            --card-bg: #ffffff;
+            --heading: #0f172a;
+            --body-text: #475569;
+            --secondary-text: #94a3b8;
+            --price-text: #0f172a;
+            --accent: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page-bg);
+            color: var(--body-text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        .navbar {
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--navbar-bg);
+        }
+
+        .brand {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .login-area {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 36px;
+            background: var(--card-bg);
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: var(--heading);
+            text-align: center;
+            font-size: 26px;
+        }
+
+        .subtitle {
+            margin: 0 0 26px;
+            color: var(--secondary-text);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .message {
+            margin-bottom: 14px;
+            padding: 10px;
+            border-radius: 8px;
+            background: #fff1f2;
+            color: #be123c;
+            font-size: 14px;
+        }
+
+        label {
+            display: block;
+            margin: 14px 0 6px;
+            color: var(--body-text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+        }
+
+        input:focus {
+            outline: 2px solid var(--accent);
+            border-color: var(--accent);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--heading);
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #f59e0b;
+        }
+
+        .register-link {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        a {
+            color: var(--heading);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="brand">EASY BUY</div>
+    </header>
+
+    <main class="login-area">
+        <section class="login-card">
+            <h1>Welcome back</h1>
+            <p class="subtitle">Sign in to continue shopping</p>
+
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <label for="username">Username</label>
+                <input id="username" name="username" placeholder="Enter your username" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="Enter your password" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p class="register-link">
+                New customer? <a href="{% url 'register' %}">Register</a>
+            </p>
+        </section>
+    </main>
+</body>
+</html>
